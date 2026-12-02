@@ -6,16 +6,13 @@ import PageHeader from "../../components/PageHeader";
 import useRevalidatePage from "../../hooks/useRevalidatePage";
 
 import { assets } from "../../constants/assets";
-// import { priceListTabs } from "../constants/tabs";
 
 import useSortData from "../../hooks/useSortData";
 import useFilter from "../../hooks/useFilter";
 
 import type { CoinMarketData } from "../../types/AssetTableTypes";
-// import type { AssetPriceTab, AssetTypes } from "../types/AssetTableTypes";
 import PageContentWrapper from "../../components/PageContentWrapper";
-// import TabsBar from "../components/TabsBar";
-// import useTabSwitch from "../hooks/useTabSwitch";
+
 
 import { useCurrency } from "../../hooks/useCurrency";
 import { useLanguage } from "../../hooks/useLanguage";
@@ -52,8 +49,7 @@ export default function AssetPricePage() {
 
 
     const { visibleAssets, handleSearch } = useFilter<CoinMarketData>({ sortedData });
-    // const { activeTab, handleTabSwitch } = useTabSwitch<AssetTypes, CoinMarketData>("All", visibleAssets, asset => asset.someFilteringTabsData);
-
+   
     return (
         <>
             <PageHeader title={translations[language].assetPricePage.title} />
@@ -62,7 +58,6 @@ export default function AssetPricePage() {
                     handleSearch={handleSearch}
                     label={translations[language].walletPage.searchbarLabel}
                     placeholder={translations[language].walletPage.searchbarPlaceholder} />
-                {/* <TabsBar<AssetPriceTab> tabs={priceListTabs} activeTab={activeTab} handleTabSwitch={handleTabSwitch} /> */}
                 <AssetTableHeader
                     last24hChange
                     last30dChange
@@ -85,9 +80,6 @@ export default function AssetPricePage() {
                 })}
                 {isPending &&
                     <LoadingModal id='asset-prices-loading'/>
-                    // <div id='asset-prices-loading' className='flex items-center justify-center p-5'>
-                    //     <p>Loading...</p>
-                    // </div>
                 }
                 {isError &&
                     <QueryError

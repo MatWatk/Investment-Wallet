@@ -41,7 +41,6 @@ export const router = createBrowserRouter([
                         loader: assetPricePageLoader
                     };
                 },
-                // errorElement: <RouterError type="assetPriceData" />
             },
             {
                 path: 'deposit-page',
@@ -53,7 +52,6 @@ export const router = createBrowserRouter([
                         action: depositAction
                     };
                 },
-                // errorElement: <RouterError type="depositPage" />
             },
             {
                 path: 'settings',
@@ -63,7 +61,6 @@ export const router = createBrowserRouter([
                         Component: module.default
                     };
                 },
-                // errorElement: <RouterError type="settingsPage" />
             }
         ]
     },

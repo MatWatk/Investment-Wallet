@@ -209,9 +209,6 @@ export default function DepositPage() {
                     <SummaryBar totalValue={totalValue} textAlign="left" />}
                 {isLoading || isExchangeRateLoading &&
                     <LoadingModal id='asset-prices-loading'/>
-                    // <div id='asset-prices-loading' className='flex items-center justify-center p-5'>
-                    //     <p>Loading...</p>
-                    // </div>
                 }
                 {navigation.state !== "idle" && <LoadingModal />}
             </PageContentWrapper>
