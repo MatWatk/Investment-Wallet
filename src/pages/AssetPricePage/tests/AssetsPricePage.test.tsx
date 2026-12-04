@@ -51,6 +51,7 @@ const queryClient = new QueryClient({
 describe('AssetPricePage tests', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.mocked(loadAssetPrices).mockReset();
         queryClient.removeQueries({ queryKey: ["assetPrices", { assets, currency: "USD" }] });
     });
     const renderAssetPricePage = () => {
@@ -144,7 +145,7 @@ describe('AssetPricePage tests', () => {
     });
 
     test('should display error message when loader throws error', async () => {
-        vi.mocked(loadAssetPrices).mockRejectedValueOnce(new Error('Error loading asset price data'));
+        vi.mocked(loadAssetPrices).mockRejectedValue(new Error('Error loading asset price data'));
         renderAssetPricePage();
 
         expect(await screen.findByText(/Error loading asset price data/i)).toBeInTheDocument();

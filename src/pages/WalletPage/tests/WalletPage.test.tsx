@@ -8,12 +8,17 @@ import { vi } from "vitest";
 import Layout from "../../../components/DashboardLayout";
 import RouterError from "../../../router/RouteError";
 import * as useSortDataModule from "../../../hooks/useSortData";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { auth } from "../../../services/firebase/config";
 import userEvent from "@testing-library/user-event";
 
 vi.mock('../loader', () => ({
     loader: vi.fn(),
+}));
+
+vi.mock("../../../services/api/loadCurrencyExchRate", () => ({
+    default: vi.fn().mockResolvedValue({ rates: { USD: 1 } }),
 }));
 
 const coingeckoDataMock = [{
@@ -94,13 +99,18 @@ describe('WalletPage tests', () => {
     });
 
     const renderWalletPage = () => {
+        const queryClient = new QueryClient({
+            defaultOptions: { queries: { retry: false } },
+        });
         const router = createMemoryRouter([
             {
                 path: '/',
                 element: (
-                    <Provider store={store}>
-                        <Layout />
-                    </Provider>
+                    <QueryClientProvider client={queryClient}>
+                        <Provider store={store}>
+                            <Layout />
+                        </Provider>
+                    </QueryClientProvider>
                 ),
                 children: [
                     {
@@ -203,13 +213,12 @@ describe('WalletPage tests', () => {
         renderWalletPage();
 
         const searchInput = await screen.findByRole('textbox', { name: /Search/i });
-        const bitcoinRow = screen.queryByText(/Bitcoin/i);
         const ethereumRow = screen.queryByText(/Ethereum/i);
 
         await userEvent.type(searchInput, 'bitcoin');
         expect(ethereumRow).not.toBeInTheDocument();
 
-        expect(bitcoinRow).toBeInTheDocument();
+        expect(screen.getByText(/Bitcoin/i)).toBeInTheDocument();
 
     });
 

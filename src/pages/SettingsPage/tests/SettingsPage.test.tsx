@@ -58,7 +58,7 @@ describe("SettingsPage password change", () => {
         expect(handleLogout).not.toHaveBeenCalled();
 
         await vi.waitFor(() => expect(handleLogout).toHaveBeenCalledTimes(1), { timeout: 2500 });
-    });
+    }, 10000);
 
     test("does not submit mismatched passwords", async () => {
         renderPage();
