@@ -78,18 +78,21 @@ export default function SettingsPage() {
                     id="current-password"
                     label={text.currentPassword}
                     type="password"
+                    value={currentPassword}
                     onChange={(event) => { setCurrentPassword(event.target.value); setMessage(null); }}
                 />
                 <InputField
                     id="new-password"
                     label={text.newPassword}
                     type="password"
+                    value={password}
                     onChange={(event) => { setPassword(event.target.value); setMessage(null); }}
                 />
                 <InputField
                     id="confirm-new-password"
                     label={text.confirmPassword}
                     type="password"
+                    value={confirmation}
                     onChange={(event) => { setConfirmation(event.target.value); setMessage(null); }}
                 />
                 {message && (
