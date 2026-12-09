@@ -40,7 +40,7 @@ describe("SettingsPage password change", () => {
         await user.click(screen.getByRole("button", { name: /^change password$/i }));
     }
 
-    test("updates the current user's password and schedules logout on success", async () => {
+    test("updates the current user's password, clears the fields, and schedules logout on success", async () => {
         vi.mocked(updatePassword).mockResolvedValue(undefined);
         renderPage();
         await fillPasswords("newpassword", "newpassword");
@@ -55,6 +55,9 @@ describe("SettingsPage password change", () => {
         expect(vi.mocked(reauthenticateWithCredential).mock.invocationCallOrder[0])
             .toBeLessThan(vi.mocked(updatePassword).mock.invocationCallOrder[0]);
         expect(screen.getByRole("status")).toHaveTextContent(/password changed successfully/i);
+        expect(screen.getByLabelText(/^current password$/i)).toHaveValue("");
+        expect(screen.getByLabelText(/^new password$/i)).toHaveValue("");
+        expect(screen.getByLabelText(/confirm new password/i)).toHaveValue("");
         expect(handleLogout).not.toHaveBeenCalled();
 
         await vi.waitFor(() => expect(handleLogout).toHaveBeenCalledTimes(1), { timeout: 2500 });
