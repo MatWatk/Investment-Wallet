@@ -1,118 +1,114 @@
 # Investment Wallet
 
-A portfolio web application for tracking cryptocurrency holdings across multiple platforms.
+A web application for tracking an investment portfolio. Manage assets and platforms, view market prices and deposits, and customize the app's appearance and currency.
 
-The app includes authentication, wallet management, market price monitoring, filtering and sorting, and user-specific investment views.
+## Features
 
-## Live status
-
-Active development. Core features are implemented and continuously improved.
-
-## Core features
-
-- User authentication (signup, login, logout) with Firebase Auth
-- Wallet management with add, edit, and delete flows
-- Platform-based portfolio organization (for example exchange accounts)
-- Live crypto market prices loaded from CoinGecko API
-- Asset search, sorting, and summary calculations
-- Route protection for authenticated views
-- Error boundaries for key routes
+- Sign up and log in with Firebase Authentication.
+- Manage assets, platforms, and deposits; user data is stored in Cloud Firestore.
+- View cryptocurrency prices from CoinGecko and exchange rates from ExchangeRate-API.
+- Filter and sort assets, view portfolio summaries, and browse a market price list.
+- Customize the theme, language, and currency.
+- Route-level error handling and loading states.
 
 ## Tech stack
 
-- React 19
-- TypeScript
-- Vite 8
-- React Router
-- Redux Toolkit
-- Firebase (Auth + Firestore)
-- Tailwind CSS
+| Area | Technologies |
+| --- | --- |
+| UI | React 19, TypeScript |
+| Build tool and development server | Vite 8 |
+| Routing | React Router 7 (routes with loaders and actions) |
+| Application state | Redux Toolkit, TanStack Query |
+| Styling | Tailwind CSS 4 |
+| Services | Firebase Authentication, Cloud Firestore, CoinGecko API, ExchangeRate-API |
+| Testing | Vitest, React Testing Library, Cypress |
+| Deployment | Vercel (Vite app and serverless function) |
 
-## Project structure
+## Architecture
 
-The project follows a modular frontend architecture:
+The project is a single-page frontend application. `src/main.tsx` mounts React and provides the Redux store, while `src/App.tsx` configures TanStack Query and the router. Main screens are loaded on demand.
 
-- src/pages: route-level screens and route actions/loaders
-- src/components: reusable UI and feature components
-- src/services: API and Firebase integration
-- src/hooks: custom hooks for shared behavior
-- src/store: global state slices and store setup
-- src/utils: helpers, parsers, and request builders
+```mermaid
+flowchart TD
+    Entry["main.tsx"] --> App["App.tsx"]
+    App --> Router["React Router"]
+    App --> State["Redux Toolkit + TanStack Query"]
+    Router --> Pages["Screens in src/pages"]
+    Pages --> Components["Shared components"]
+    Pages --> Services["API and Firebase services"]
+    Services --> Firestore["Cloud Firestore"]
+    Services --> Auth["Firebase Authentication"]
+    Services --> Prices["Price data"]
+    Prices --> Direct["CoinGecko (development)"]
+    Prices --> Function["/api/markets (Vercel)"]
+    Function --> CoinGecko["CoinGecko API"]
+    Services --> Exchange["ExchangeRate-API"]
+```
 
-## Getting started
+- **`src/pages`** contains the app screens. Route-related `loader` and `action` files fetch data and handle forms and portfolio updates.
+- **`src/components`** contains shared UI elements, the app layout, navigation, tables, and modals.
+- **`src/services`** integrates the app with Firebase and external APIs; **`src/hooks`** provides shared UI and data-fetching logic.
+- **`src/store`** holds global theme, language, and currency settings using Redux Toolkit. TanStack Query manages selected queries and their cache.
+- **`api/markets.js`** is a Vercel function that fetches CoinGecko prices using a server-side API key. In Vite development mode, the app can instead fetch prices directly from CoinGecko.
 
-### 1. Install dependencies
+## Run locally
 
-npm install
+### Requirements
 
-### 2. Run in development
+- Node.js `^20.19.0` or `>=22.12.0` (required by Vite 8).
+- npm.
+- Access to a configured Firebase project with Firebase Authentication and Cloud Firestore enabled.
 
+### Install and start
+
+```bash
+npm ci
 npm run dev
+```
 
-### 3. Build for production
+Vite prints the local server URL in the terminal (by default, `http://localhost:5173`).
 
-npm run build
+Firebase is currently configured in `src/services/firebase/config.ts`. Firebase environment variables are not required in a `.env` file.
 
-### 4. Preview production build locally
+### Cryptocurrency prices during development
 
-npm run preview
+To fetch prices directly from CoinGecko when using the standard Vite server, create a `.env.local` file in the project root and add a demo API key:
 
-## Environment variables
+```dotenv
+VITE_COINGECKO_API_KEY=your_coingecko_api_key
+```
 
-Create a .env.local file in the project root.
+You can use `.env.example` as a starting point. `.env.local` is ignored by Git. Without this key, other parts of the app can still work, but price data requires the `/api/markets` endpoint, which is available after deployment to Vercel.
 
-Local development (optional direct API fallback):
+### Environment variables
 
-- VITE_COINGECKO_API_KEY
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `VITE_COINGECKO_API_KEY` | Local development with Vite | Optional key for direct browser requests to CoinGecko; used only in development mode. |
+| `COINGECKO_API_KEY` | Vercel environment | Required server-side key used by the `api/markets.js` function. Do not expose it through a `VITE_*` variable. |
 
-Example:
+Exchange rates are fetched from the public ExchangeRate-API endpoint and do not require an environment variable.
 
-VITE_COINGECKO_API_KEY=your_api_key_here
+## Commands
 
-Production on Vercel (required):
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Starts the Vite development server. |
+| `npm run build` | Runs the TypeScript checks and creates a production build in `dist/`. |
+| `npm run preview` | Serves the production build locally. |
+| `npm run lint` | Runs ESLint. |
+| `npm test` | Runs Vitest unit and component tests. |
+| `npm run test:watch` | Runs Vitest in watch mode. |
+| `npm run test:coverage` | Runs Vitest with a coverage report. |
+| `npm run cypress:open` | Opens the interactive Cypress runner. |
+| `npm run cypress:run` | Runs Cypress end-to-end tests headlessly. |
 
-- COINGECKO_API_KEY
-
-Example (Vercel Project Settings -> Environment Variables):
-
-COINGECKO_API_KEY=your_api_key_here
-
-Note: In production, market data is fetched through a serverless endpoint at /api/markets, so the API key is not exposed to the browser.
-
-## Scripts
-
-- npm run dev: start local development server
-- npm run build: run TypeScript build and Vite production build
-- npm run lint: run ESLint
-- npm run preview: preview production output locally
+Cypress tests expect the app at `http://localhost:5173`. Start `npm run dev` in a separate terminal before running `npm run cypress:run`.
 
 ## Deploy to Vercel
 
-### Option A: Vercel dashboard
+1. Import the repository into Vercel.
+2. Set the `COINGECKO_API_KEY` environment variable in the project settings.
+3. Deploy the project. Vercel will build the Vite app and serve the price endpoint from `api/markets.js`.
 
-1. Push the repository to GitHub.
-2. Import the repository in Vercel.
-3. Framework preset: Vite.
-4. Add environment variable in Vercel project settings:
-   - COINGECKO_API_KEY
-5. Deploy.
-
-### Option B: Vercel CLI
-
-1. Install CLI:
-   npm i -g vercel
-2. Run:
-   vercel
-3. For production:
-   vercel --prod
-
-## Next improvements
-
-- Unit and integration tests
-- End-to-end tests
-- CI pipeline for build and test automation
-- Additional portfolio analytics (for example profit/loss history)
-
-## Author
-
-Mateusz
+In production, the CoinGecko key stays on the server. The function caches responses for 60 seconds and may serve stale data while revalidating.
